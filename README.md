@@ -48,6 +48,8 @@ Set `SITE_ADDRESS` in `.env` to the hostname or IP you'll type in the browser (f
 docker compose up -d --build
 ```
 
+To run it on other ports (for example if something else uses 80/443), set `HTTP_PORT` and `HTTPS_PORT`, such as `8080` and `8443`, and open `https://<SITE_ADDRESS>:8443`.
+
 The container is read-only, drops all Linux capabilities except binding ports 80/443, and sends a strict Content-Security-Policy.
 
 ### Trust the certificate
