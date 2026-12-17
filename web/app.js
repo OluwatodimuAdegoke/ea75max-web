@@ -13,11 +13,14 @@ const MEDIA = [['Play / Pause', 0xcd], ['Next track', 0xb5], ['Previous track', 
 const MOD_BITS = [['Ctrl', 1], ['Shift', 2], ['Alt', 4], ['Win', 8]];
 const SWATCHES = [['Red', '#FF3B30'], ['Amber', '#F0D06A'], ['Green', '#4ADE80'], ['Cyan', '#22D3EE'], ['Violet', '#8B5CF6'], ['Pink', '#FF40D9'], ['White', '#FFFFFF']];
 const RAINBOW = 'linear-gradient(90deg,#FF3B30,#F0D06A,#4ADE80,#22D3EE,#8B5CF6,#FF40D9)';
-// Each effect has two directions; the keyboard takes 0 or 1. Tested on Rolling: 0 moves right, 1 left.
-// Scrolling (control bit 8) moves vertically; its up/down values are a guess.
-const dirOptions = (f) => f & 8 ? [['↑', 'Up', 1], ['↓', 'Down', 0]] : [['←', 'Left', 1], ['→', 'Right', 0]];
-// what the preview animates: index into effects.js directions (0 left, 1 right, 2 up, 3 down)
-const previewDir = (f, d) => f & 8 ? (d === 1 ? 2 : 3) : (d === 1 ? 0 : 1);
+// Each effect has two directions; the keyboard takes 0 or 1. Checked on the keyboard:
+// Rolling, Flowing, Tilt: 0 moves right, 1 left. Rotating is the other way round.
+// Scrolling (control bit 8) moves vertically.
+// [arrow, label, value sent, preview direction (effects.js: 0 left, 1 right, 2 up, 3 down)]
+const dirOptions = (mode) => mode === 10 ? [['↑', 'Up', 1, 2], ['↓', 'Down', 0, 3]]
+  : mode === 12 ? [['←', 'Left', 0, 0], ['→', 'Right', 1, 1]]
+  : [['←', 'Left', 1, 0], ['→', 'Right', 0, 1]];
+const previewDir = (mode, d) => (dirOptions(mode).find((o) => o[2] === d) || dirOptions(mode)[0])[3];
 const ICONS = {
   light: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z',
   keys: 'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8',
@@ -167,7 +170,7 @@ function drawLights(now) {
   const L = st.light, on = st.live && !isOff() && L.bri > 0;
   if (!on && !wasOn) return;   // already drawn dark; nothing animates
   wasOn = on;
-  const rainbowFlag = L.rainbow && !!(func() & 32), pdir = previewDir(func(), L.dir);
+  const rainbowFlag = L.rainbow && !!(func() & 32), pdir = previewDir(L.mode, L.dir);
   const t = reduceMotion.matches ? 2 : now / 1000;
   while (presses.length && t - presses[0].t > 4) presses.shift();
   // reactive effects: when you're not typing, tap random keys so there's something to see
@@ -313,7 +316,7 @@ function viewLight() {
       </div>
       <div class="${usesDir ? '' : 'muted'}" style="display:flex;flex-direction:column;gap:8px">
         <span class="label">Direction</span>
-        <div class="dirs"${usesDir ? '' : ' inert'}>${dirOptions(f).map(([n, a, v]) => `<button class="pill" data-act="dir" data-arg="${v}" aria-label="${a}" aria-pressed="${L.dir === v}">${n}</button>`).join('')}</div>
+        <div class="dirs"${usesDir ? '' : ' inert'}>${dirOptions(L.mode).map(([n, a, v]) => `<button class="pill" data-act="dir" data-arg="${v}" aria-label="${a}" aria-pressed="${L.dir === v}">${n}</button>`).join('')}</div>
       </div>
     </div>
     ${applyTile(lightDirty(), lightDirty() ? 'Not applied yet' : 'On the keyboard', 'Apply lighting', 'apply-light')}
