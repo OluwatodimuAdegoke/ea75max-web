@@ -42,7 +42,7 @@ Caddy serves the app over HTTPS, so you can open it from any computer on your ne
 cp .env.example .env
 ```
 
-Set `SITE_ADDRESS` in `.env` to the hostname or IP you'll type in the browser (for example `keyboard.local` or `192.168.1.50`), then:
+Set `SITE_ADDRESS` in `.env` to the hostname or IP you'll type in the browser (for example `keyboard.local` or `192.168.1.50`). You can list several, separated by commas. If you'll open it by IP, also set `DEFAULT_SNI` to that IP, because browsers don't send a hostname for IP addresses. Then:
 
 ```bash
 docker compose up -d --build

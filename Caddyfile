@@ -3,6 +3,15 @@
 # TLS_MODE "internal" makes Caddy create its own certificate authority; install its root
 # certificate on the laptop once (see README). For a real domain, set TLS_MODE to an email.
 # Caddy also redirects http:// to https:// on its own.
+
+{
+	# the certificate authority's root is installed on your computers, not inside the container
+	skip_install_trust
+	# browsers send no hostname when you open the site by IP, and inside Docker Caddy can't
+	# see which IP you used: this says which certificate to use then (set it to your IP)
+	default_sni {$DEFAULT_SNI:localhost}
+}
+
 {$SITE_ADDRESS:localhost} {
 	tls {$TLS_MODE:internal}
 	root * /srv
