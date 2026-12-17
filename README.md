@@ -4,6 +4,8 @@ An unofficial web app for the **AULA EA75 MAX** keyboard: lighting effects, key 
 
 > **Unofficial.** Not affiliated with, endorsed by or supported by AULA. "AULA" and "EA75 MAX" are used only to say which keyboard this works with. Use at your own risk.
 
+![Lighting: rainbow Rolling effect on the animated live preview](docs/light.png)
+
 ## Features
 
 - **Lighting**: all 20 effects with brightness, speed, colour (or rainbow) and direction, and an animated live preview of the keyboard.
@@ -13,6 +15,8 @@ An unofficial web app for the **AULA EA75 MAX** keyboard: lighting effects, key 
 - **Test mode**: logs every command without sending anything.
 
 The keyboard can't report its current settings, so the app remembers what you last applied in the browser.
+
+![Keys: remapping Caps Lock to Esc](docs/keys.png)
 
 ## Requirements
 
@@ -73,14 +77,9 @@ web/                the app (plain HTML, CSS and JavaScript modules; no build st
   effects.js        live-preview lighting simulations
   layout.js         key positions and HID codes
   style.css
+docs/               README screenshots
 Dockerfile, Caddyfile, docker-compose.yml, .env.example
 ```
-
-## How it works
-
-The protocol was worked out for interoperability by studying how the official Windows software talks to the keyboard. The packet formats are documented in the comments in `web/hid.js`. No vendor code or files are included in this repository.
-
-Everything in the app has been tested on a real EA75 MAX: lighting, base- and Fn-layer remaps and screen uploads over the cable, and lighting and remaps over the dongle. The live-preview animations are approximations, not copies of the firmware's effects.
 
 ## License
 

@@ -4,3 +4,4 @@ LICENSE
 .env.example
 .git
 .gitignore
+docs
