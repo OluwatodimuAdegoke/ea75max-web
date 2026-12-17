@@ -100,7 +100,7 @@ h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
 .swatch[aria-pressed="true"] { border-color: #fff; }
 .swatch.custom { position: relative; overflow: hidden; background: conic-gradient(from 90deg, #fff, #888, #fff); }
 .swatch.custom input { position: absolute; inset: -8px; width: 46px; height: 46px; opacity: 0; cursor: pointer; }
-.dirs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.dirs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 .pill { padding: 7px 0; border-radius: 8px; border: 1px solid var(--line2); background: var(--tile); color: var(--soft); }
 .pill[aria-pressed="true"] { border-color: var(--accent); background: #2A2412; color: var(--accent); }
 .muted { opacity: .4; }

@@ -13,7 +13,11 @@ const MEDIA = [['Play / Pause', 0xcd], ['Next track', 0xb5], ['Previous track', 
 const MOD_BITS = [['Ctrl', 1], ['Shift', 2], ['Alt', 4], ['Win', 8]];
 const SWATCHES = [['Red', '#FF3B30'], ['Amber', '#F0D06A'], ['Green', '#4ADE80'], ['Cyan', '#22D3EE'], ['Violet', '#8B5CF6'], ['Pink', '#FF40D9'], ['White', '#FFFFFF']];
 const RAINBOW = 'linear-gradient(90deg,#FF3B30,#F0D06A,#4ADE80,#22D3EE,#8B5CF6,#FF40D9)';
-const DIRS = [['←', 'Left'], ['→', 'Right'], ['↑', 'Up'], ['↓', 'Down']];
+// Each effect has two directions; the keyboard takes 0 or 1. Tested on Rolling: 0 moves right, 1 left.
+// Scrolling (control bit 8) moves vertically; its up/down values are a guess.
+const dirOptions = (f) => f & 8 ? [['↑', 'Up', 1], ['↓', 'Down', 0]] : [['←', 'Left', 1], ['→', 'Right', 0]];
+// what the preview animates: index into effects.js directions (0 left, 1 right, 2 up, 3 down)
+const previewDir = (f, d) => f & 8 ? (d === 1 ? 2 : 3) : (d === 1 ? 0 : 1);
 const ICONS = {
   light: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z',
   keys: 'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8',
@@ -41,7 +45,8 @@ function loadSaved() {
   const l = s.light;
   if (l && int(l.mode, 0, MODES.length - 1) && /^#[0-9A-Fa-f]{6}$/.test(l.color) && typeof l.rainbow === 'boolean'
     && int(l.bri, 0, 5) && int(l.speed, 0, 5) && int(l.dir, 0, 3)) {
-    out.light = { mode: l.mode, color: l.color.toUpperCase(), rainbow: l.rainbow, bri: l.bri, speed: l.speed, dir: l.dir };
+    // older versions saved 0-3 (left/right/up/down); only 0 and 1 mean anything to the keyboard
+    out.light = { mode: l.mode, color: l.color.toUpperCase(), rainbow: l.rainbow, bri: l.bri, speed: l.speed, dir: l.dir <= 1 ? l.dir : 0 };
   }
   if (typeof s.applied === 'string') out.applied = s.applied;
   const okRemap = (r) => r && ((r.type === 'key' && int(r.code, 4, 0xe7) && int(r.mods ?? 0, 0, 255))
@@ -162,7 +167,7 @@ function drawLights(now) {
   const L = st.light, on = st.live && !isOff() && L.bri > 0;
   if (!on && !wasOn) return;   // already drawn dark; nothing animates
   wasOn = on;
-  const rainbowFlag = L.rainbow && !!(func() & 32);
+  const rainbowFlag = L.rainbow && !!(func() & 32), pdir = previewDir(func(), L.dir);
   const t = reduceMotion.matches ? 2 : now / 1000;
   while (presses.length && t - presses[0].t > 4) presses.shift();
   // reactive effects: when you're not typing, tap random keys so there's something to see
@@ -173,7 +178,7 @@ function drawLights(now) {
   for (const [k, el] of previewKeys) {
     let sh = CAP_SHADOW;
     if (on) {
-      const r = light(L.mode, k, t, { speed: L.speed, dir: L.dir, presses });
+      const r = light(L.mode, k, t, { speed: L.speed, dir: pdir, presses });
       let hue = r.hue;
       if (hue == null && rainbowFlag) hue = (k.nx * 300 + t * 40) % 360;
       const c = hue == null ? L.color : `hsl(${Math.round(hue)} 90% 58%)`;
@@ -308,7 +313,7 @@ function viewLight() {
       </div>
       <div class="${usesDir ? '' : 'muted'}" style="display:flex;flex-direction:column;gap:8px">
         <span class="label">Direction</span>
-        <div class="dirs"${usesDir ? '' : ' inert'}>${DIRS.map(([n, a], i) => `<button class="pill" data-act="dir" data-arg="${i}" aria-label="${a}" aria-pressed="${L.dir === i}">${n}</button>`).join('')}</div>
+        <div class="dirs"${usesDir ? '' : ' inert'}>${dirOptions(f).map(([n, a, v]) => `<button class="pill" data-act="dir" data-arg="${v}" aria-label="${a}" aria-pressed="${L.dir === v}">${n}</button>`).join('')}</div>
       </div>
     </div>
     ${applyTile(lightDirty(), lightDirty() ? 'Not applied yet' : 'On the keyboard', 'Apply lighting', 'apply-light')}
@@ -565,7 +570,7 @@ const ACTIONS = {
   step: (arg) => { const [k, d] = arg.split(':'); setLight({ [k]: Math.max(0, Math.min(5, st.light[k] + +d)) }); },
   color: (c) => setLight({ color: c, rainbow: false }),
   rainbow: () => setLight({ rainbow: true }),
-  dir: (i) => setLight({ dir: +i }),
+  dir: (v) => setLight({ dir: +v === 1 ? 1 : 0 }),
   'apply-light': () => act(async () => { await kb.setLighting(st.light); if (!kb.testMode) st.applied = JSON.stringify(st.light); }, kb.testMode ? 'Test mode: logged, not sent' : 'Lighting applied'),
   src: (slot) => { st.src = +slot; st.step = 'dst'; render(); },
   dst: (code) => { st.dst = +code; render(); },
