@@ -1,0 +1,6 @@
+*.md
+LICENSE
+.env
+.env.example
+.git
+.gitignore

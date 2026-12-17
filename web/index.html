@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EA75 MAX</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='6' width='20' height='12' rx='3' fill='%23F0D06A'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="page">
+
+  <header class="topbar">
+    <svg class="logo" role="img" aria-label="EA75 MAX" width="30" height="30" viewBox="0 0 24 24" fill="#F0D06A"><rect x="2" y="6" width="20" height="12" rx="3"></rect><rect x="5" y="9" width="3" height="2" rx=".5" fill="#0C0C0E"></rect><rect x="10" y="9" width="3" height="2" rx=".5" fill="#0C0C0E"></rect><rect x="15" y="9" width="4" height="2" rx=".5" fill="#0C0C0E"></rect><rect x="7" y="13" width="10" height="2" rx=".5" fill="#0C0C0E"></rect></svg>
+    <div id="stats" class="stats"></div>
+    <div class="spacer"></div>
+    <span id="conn-chip" class="chip"></span>
+    <button id="conn-btn" class="btn"></button>
+  </header>
+
+  <div id="unsupported" class="banner" hidden>
+    This browser can’t talk to USB keyboards. Open this page in <b>Chrome</b> or <b>Edge</b> on the computer the keyboard is plugged into, over <b>https://</b> or <b>http://localhost</b>.
+  </div>
+
+  <section class="card preview" aria-label="Live preview">
+    <div class="preview-head">
+      <div class="preview-title"><span class="h2">Live preview</span><span id="mode-line" class="mono dim"></span></div>
+      <div class="toggles">
+        <label class="toggle">Live preview <button id="t-live" role="switch" class="switch"><span></span></button></label>
+        <label class="toggle">Show legends <button id="t-legends" role="switch" class="switch"><span></span></button></label>
+      </div>
+    </div>
+    <div class="kb-scroll">
+      <div class="kb-case">
+        <div id="plate" class="plate">
+          <div id="kb-preview" class="kb-keys"></div>
+        </div>
+      </div>
+    </div>
+    <span class="hint" id="preview-hint">Hover a key to highlight it · a simulation of the keyboard’s lights</span>
+  </section>
+
+  <div class="lower">
+    <nav class="sections card" aria-label="Sections">
+      <span class="eyebrow">CONTROLS</span>
+      <div id="nav"></div>
+    </nav>
+
+    <section class="card panel" id="panel" aria-labelledby="view-title">
+      <div class="panel-head">
+        <div>
+          <h1 id="view-title"></h1>
+          <span id="view-sub" class="dim small"></span>
+        </div>
+        <div id="filters" class="filters"></div>
+      </div>
+      <div id="view"></div>
+    </section>
+  </div>
+
+</div>
+<input id="file" type="file" accept="image/*" hidden>
+</body>
+</html>

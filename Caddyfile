@@ -1,0 +1,22 @@
+# WebHID only works on https:// pages (or http://localhost), so Caddy serves HTTPS.
+# SITE_ADDRESS is the name or IP you open in the browser, e.g. keyboard.local or 192.168.1.50.
+# TLS_MODE "internal" makes Caddy create its own certificate authority; install its root
+# certificate on the laptop once (see README). For a real domain, set TLS_MODE to an email.
+# Caddy also redirects http:// to https:// on its own.
+{$SITE_ADDRESS:localhost} {
+	tls {$TLS_MODE:internal}
+	root * /srv
+	encode gzip
+	file_server
+	header {
+		# The app only loads its own files. Inline style attributes are used for layout.
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		Permissions-Policy "hid=(self), camera=(), microphone=(), geolocation=()"
+		Cross-Origin-Opener-Policy same-origin
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+	@static path *.js *.css *.html /
+	header @static Cache-Control "no-cache"
+}
