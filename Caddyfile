@@ -5,9 +5,11 @@
 # Caddy also redirects http:// to https:// on its own.
 
 {
-	# Caddy listens on the same ports Docker publishes, so its http -> https redirect keeps the port
+	# Caddy listens on the same ports Docker publishes
 	http_port {$HTTP_PORT:80}
 	https_port {$HTTPS_PORT:443}
+	# the built-in redirect drops a non-standard port, so the http:// block below does it
+	auto_https disable_redirects
 	# the certificate authority's root is installed on your computers, not inside the container
 	skip_install_trust
 	# browsers send no hostname when you open the site by IP, and inside Docker Caddy can't
@@ -31,4 +33,9 @@
 	}
 	@static path *.js *.css *.html /
 	header @static Cache-Control "no-cache"
+}
+
+# http:// -> https://, keeping the HTTPS port
+http:// {
+	redir https://{host}:{$HTTPS_PORT:443}{uri} permanent
 }
